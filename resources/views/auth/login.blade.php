@@ -36,7 +36,7 @@
         </div>
     @endif
 
-    <form action="#" method="POST" class="space-y-5" id="login-form">
+    <form action="{{ route('login.authenticate') }}" method="POST" class="space-y-5" id="login-form">
         @csrf
 
         <!-- E-mail -->
@@ -176,7 +176,7 @@
         <p class="text-sm text-slate-500">
             Ainda não tem uma conta?
 
-            <a href="#"
+            <a href="{{ route('register') }}"
                 class="font-semibold text-indigo-600 transition hover:text-indigo-800">
                 Criar uma conta
             </a>
