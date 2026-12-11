@@ -1,4 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 
+
+Route::get('/home', [HomeController::class, 'index'])-> name('home');
+Route::redirect('/', '/home');
+Route::get('/dashboard', [DashboardController::class, 'index'])-> name('dashboard');
+Route::get('/login', [AuthController::class, 'showLogin'])-> name('login');
+Route::get('/register', [AuthController::class, 'showRegister'])-> name('register');
+Route::post('/register', [AuthController::class, 'store'])-> name('register.store');
+Route::post('/login', [AuthController::class, 'login'])->name('login.authenticate');
