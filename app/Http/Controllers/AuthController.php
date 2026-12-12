@@ -50,7 +50,7 @@ class AuthController extends Controller
         // 4. Renovar a sessão por segurança
         $request->session()->regenerate();
 
-        // 5. Redirecionar para a página inicial
+        // 5. Redirecionar para a página inicial''
         return redirect()->route('login')
             ->with('success', 'Cadastro realizado com sucesso! Faça login para continuar.');
     }
@@ -72,5 +72,10 @@ class AuthController extends Controller
                 'email' => 'O e-mail ou a senha estão incorretos.',
             ])
             ->onlyInput('email');
+    }
+
+    public function logout()
+    {
+        Auth::logout();    
     }
 }

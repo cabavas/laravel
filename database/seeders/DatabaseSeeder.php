@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Task;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +16,30 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Task::create([
+        //     'name' => 'Task 1',
+        //     'category' => 'Study',
+        //     'priority' => 'high',
+        // ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        Task::create([
+            'name' => 'Task 2',
+            'category' => 'Work',
+            'priority' => 'high',
+            'status' => 'pending'
         ]);
+
+        Task::create([
+            'name' => 'Task 3',
+            'category' => 'Fun',
+            'priority' => 'low',
+            'status' => 'completed'
+        ]);
+
+        // User::factory()->create([
+        //     'name' => 'Caio',
+        //     'email' => 'caio@email.com',
+        //     'password' => bcrypt('12345678')
+        // ]);
     }
 }
