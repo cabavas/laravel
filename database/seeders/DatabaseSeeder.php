@@ -16,11 +16,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Task::create([
-        //     'name' => 'Task 1',
-        //     'category' => 'Study',
-        //     'priority' => 'high',
-        // ]);
+        Task::create([
+            'name' => 'Task 1',
+            'category' => 'Study',
+            'priority' => 'high',
+        ]);
 
         Task::create([
             'name' => 'Task 2',
@@ -36,10 +36,10 @@ class DatabaseSeeder extends Seeder
             'status' => 'completed'
         ]);
 
-        // User::factory()->create([
-        //     'name' => 'Caio',
-        //     'email' => 'caio@email.com',
-        //     'password' => bcrypt('12345678')
-        // ]);
+        User::factory()->create([
+            'name' => 'Caio',
+            'email' => 'caio@email.com',
+            'password' => bcrypt('12345678')
+        ]);
     }
 }

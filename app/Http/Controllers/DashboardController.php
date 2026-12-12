@@ -12,6 +12,7 @@ class DashboardController extends Controller
         $pending = Task::where('status', 'pending')->get()->count();
         $in_progress = Task::where('status', 'in_progress')->get()->count();
         $completed = Task::where('status', 'completed')->get()->count();
-        return view('dashboard', compact('tasks', 'pending', 'in_progress', 'completed'));
+        $remaining = $pending + $in_progress;
+        return view('dashboard', compact('tasks', 'pending', 'in_progress', 'completed', 'remaining'));
     }
 }

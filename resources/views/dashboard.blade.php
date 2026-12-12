@@ -250,17 +250,21 @@
                     </span>
                 </div>
 
+                @php
+                    $percentage = round($completed/$tasks->count() * 100);
+                @endphp
+
                 <!-- Gráfico circular -->
                 <div class="flex flex-col items-center py-7">
 
                     <div class="relative flex h-40 w-40 items-center justify-center rounded-full"
-                        style="background: conic-gradient(#4f46e5 0% 75%, #e0e7ff 75% 100%);" role="img"
-                        aria-label="75 por cento de progresso">
+                        style="background: conic-gradient(#4f46e5 0% {{ $percentage }}%, #e0e7ff {{ $percentage }}% 100%);" role="img"
+                        aria-label="{{ $percentage }} por cento de progresso">
 
                         <div class="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white">
 
                             <span class="text-4xl font-bold tracking-tight text-slate-900">
-                                75%
+                                {{ $percentage }}%
                             </span>
 
                             <span class="mt-1 text-xs text-slate-400">
@@ -290,7 +294,7 @@
                         </div>
 
                         <span class="text-sm font-semibold text-slate-800">
-                            18
+                            {{ $completed }}
                         </span>
 
                     </div>
@@ -306,7 +310,7 @@
                         </div>
 
                         <span class="text-sm font-semibold text-slate-800">
-                            6
+                            {{ $remaining }}
                         </span>
 
                     </div>

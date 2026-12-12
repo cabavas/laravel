@@ -9,7 +9,7 @@ use App\Http\Controllers\DashboardController;
 Route::get('/home', [HomeController::class, 'index'])-> name('home');
 Route::redirect('/', '/home');
 
-Route::middleware('guest')->group(function () {
+Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
