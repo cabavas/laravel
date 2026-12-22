@@ -5,6 +5,18 @@
 
 @section('content')
 
+    @if (session('success'))
+        <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8 12 2.5 2.5L16 9" />
+            </svg>
+
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
     <!-- Saudação e ação principal -->
     <section class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
 
@@ -22,7 +34,7 @@
             </p>
         </div>
 
-        <a href="#nova-tarefa"
+        <button type="button" id="open-task-modal"
             class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="2">
@@ -30,7 +42,7 @@
             </svg>
 
             Nova tarefa
-        </a>
+        </button>
 
     </section>
 
@@ -251,7 +263,8 @@
                 </div>
 
                 @php
-                    $percentage = round($completed/$tasks->count() * 100);
+                    $total = $tasks->count();
+                    $percentage = $total > 0 ? round($completed / $total * 100) : 0;
                 @endphp
 
                 <!-- Gráfico circular -->
@@ -354,5 +367,151 @@
         </div>
 
     </section>
+
+    <!-- Modal de nova tarefa -->
+    <div id="task-modal"
+        class="{{ $errors->any() ? 'flex' : 'hidden' }} fixed inset-0 z-[60] items-center justify-center overflow-y-auto p-4"
+        role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+
+        <!-- Fundo escuro: clicar nele fecha o modal -->
+        <div id="task-modal-backdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"></div>
+
+        <!-- Caixa do modal -->
+        <div class="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 id="task-modal-title" class="text-lg font-bold text-slate-900">
+                        Nova tarefa
+                    </h3>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        Preencha os dados da tarefa para adicioná-la ao seu dashboard.
+                    </p>
+                </div>
+
+                <button type="button" id="close-task-modal-x"
+                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                    aria-label="Fechar modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m18 6-12 12M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form action="{{ route('tasks.store') }}" method="POST" class="mt-5 space-y-4">
+                {{-- Token de segurança do Laravel contra CSRF --}}
+                @csrf
+
+                <div>
+                    <label for="task-name" class="block text-sm font-medium text-slate-700">
+                        Nome da tarefa
+                    </label>
+
+                    <input id="task-name" name="name" type="text" value="{{ old('name') }}"
+                        maxlength="30" required placeholder="Ex.: Planejar a semana"
+                        class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('name') border-red-400 @enderror">
+
+                    @error('name')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="task-category" class="block text-sm font-medium text-slate-700">
+                        Categoria
+                    </label>
+
+                    <input id="task-category" name="category" type="text" value="{{ old('category') }}"
+                        maxlength="30" required placeholder="Ex.: Trabalho, Pessoal, Estudos"
+                        class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('category') border-red-400 @enderror">
+
+                    @error('category')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="task-priority" class="block text-sm font-medium text-slate-700">
+                            Prioridade
+                        </label>
+
+                        <select id="task-priority" name="priority" required
+                            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('priority') border-red-400 @enderror">
+                            <option value="high" @selected(old('priority') === 'high')>Alta</option>
+                            <option value="medium" @selected(old('priority', 'medium') === 'medium')>Média</option>
+                            <option value="low" @selected(old('priority') === 'low')>Baixa</option>
+                        </select>
+
+                        @error('priority')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="task-due-date" class="block text-sm font-medium text-slate-700">
+                            Prazo (opcional)
+                        </label>
+
+                        <input id="task-due-date" name="due_date" type="date" value="{{ old('due_date') }}"
+                            class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 @error('due_date') border-red-400 @enderror">
+
+                        @error('due_date')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                    <button type="button" id="close-task-modal"
+                        class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700">
+                        Salvar tarefa
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+        const taskModal = document.getElementById('task-modal');
+        const openTaskModal = document.getElementById('open-task-modal');
+        const closeTaskModal = document.getElementById('close-task-modal');
+        const closeTaskModalX = document.getElementById('close-task-modal-x');
+        const taskModalBackdrop = document.getElementById('task-modal-backdrop');
+        const taskNameInput = document.getElementById('task-name');
+
+        function openTaskModalFunc() {
+            taskModal.classList.remove('hidden');
+            taskModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            taskNameInput.focus();
+        }
+
+        function closeTaskModalFunc() {
+            taskModal.classList.add('hidden');
+            taskModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        openTaskModal.addEventListener('click', openTaskModalFunc);
+        closeTaskModal.addEventListener('click', closeTaskModalFunc);
+        closeTaskModalX.addEventListener('click', closeTaskModalFunc);
+        taskModalBackdrop.addEventListener('click', closeTaskModalFunc);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !taskModal.classList.contains('hidden')) {
+                closeTaskModalFunc();
+            }
+        });
+    </script>
 
 @endsection
